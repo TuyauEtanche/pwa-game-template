@@ -58,11 +58,16 @@ export async function startApp<S>(module: GameModule<S>) {
 
   let paused = false
   let crashed = false
-  const rotate = element('rotate')
   // Told by the browser when the overlay appears, instead of asking for the layout every step
-  let sideways = false
-  new ResizeObserver(([entry]) => (sideways = entry!.contentRect.width > 0)).observe(rotate)
-  const blocked = () => !menu.hidden || sideways
+  const covering = new Set<Element>()
+  const overlays = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      if (contentRect.width > 0) covering.add(target)
+      else covering.delete(target)
+    }
+  })
+  for (const id of ['rotate', 'no-touch', 'no-mouse']) overlays.observe(element(id))
+  const blocked = () => !menu.hidden || covering.size > 0
 
   const draw = () => {
     game.render(ctx)
@@ -122,13 +127,33 @@ export async function startApp<S>(module: GameModule<S>) {
     element('screen').textContent = `${describeScreen(canvas)} · tap ${lastTap}`
   }
 
-  menuButton.addEventListener('click', () => {
+  const openMenu = () => {
     pause()
     menu.hidden = false
     refreshMenu()
-  })
-  element('close').addEventListener('click', () => {
+  }
+  const closeMenu = () => {
     menu.hidden = true
+    // Otherwise Space would press the button that still has focus
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  }
+  menuButton.addEventListener('click', openMenu)
+  element('close').addEventListener('click', closeMenu)
+  // Another window can take the keyboard while this one stays visible
+  window.addEventListener('blur', pause)
+  document.addEventListener('keydown', event => {
+    if (crashed || covering.size > 0 || event.repeat) return
+    if (event.key === 'Escape') {
+      if (menu.hidden) openMenu()
+      else closeMenu()
+    } else if (event.code === 'Space' && menu.hidden) {
+      event.preventDefault()
+      if (paused) paused = false
+      else if (game.phase !== 'playing') {
+        const { width, height } = canvas.getBoundingClientRect()
+        game.pointerDown(width / 2, height / 2)
+      }
+    }
   })
   soundButton.addEventListener('click', () => {
     audio.muted = !audio.muted

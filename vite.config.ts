@@ -63,8 +63,11 @@ function gameShell(): Plugin {
         res.end(manifest())
       })
     },
-    transformIndexHtml(html) {
+    transformIndexHtml(html, context) {
       return html
+        .replaceAll('%PLATFORMS%', config.platforms)
+        // The dev server never turns a device away, so any game can be worked on at a computer
+        .replaceAll('%BLOCK%', context.server ? 'off' : 'on')
         .replaceAll('%GAME_NAME%', escapeHtml(config.name))
         .replaceAll('%THEME_COLOR%', config.themeColor)
         .replaceAll('%BACKGROUND_COLOR%', config.backgroundColor)

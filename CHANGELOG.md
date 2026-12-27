@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-27
+
+- `platforms` in game.config.ts: iPhone, desktop or both.
+- Desktop: play area shaped to the orientation, Esc for the menu, Space to start or resume.
+- The game pauses when its window loses focus.
+
 ## 1.0.2 - 2026-12-27
 
 - Attempted fix: after rotating the phone, taps landed above where things were drawn.

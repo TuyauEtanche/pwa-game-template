@@ -7,6 +7,8 @@ export interface GameConfig {
   backgroundColor: string
   accentColor: string
   orientation: 'portrait' | 'landscape' | 'any'
+  /** Where the game can be played. 'iphone' means touch screens, 'desktop' mouse and trackpad. */
+  platforms: 'iphone' | 'desktop' | 'both'
 }
 
 const config: GameConfig = {
@@ -16,6 +18,7 @@ const config: GameConfig = {
   backgroundColor: '#101820',
   accentColor: '#ff6b4a',
   orientation: 'portrait',
+  platforms: 'both',
 }
 
 export default config

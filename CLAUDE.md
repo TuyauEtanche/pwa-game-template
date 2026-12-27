@@ -11,7 +11,7 @@ The site is public: no secrets or personal information in code, commits or issue
 - `pnpm icons` redraws the placeholder icons. `node scripts/new-game.mjs <id> "<Name>"` starts a game.
 
 ## Structure
-- `game.config.ts`: ID, name, colours, orientation. Manifest and title are generated from it.
+- `game.config.ts`: ID, name, colours, orientation, platforms (`iphone`, `desktop`, `both`; `pnpm dev` never blocks). Manifest and title are generated from it.
 - `src/game/`: the game. `rules.ts` is pure and tested; `save.ts` holds the save schema. A new game mostly replaces this folder.
 - `src/engine/`: loop, input, canvas, audio, saves, updates, service worker template.
 - `src/ui/`: menu and wiring. `index.html`: page and crash screen.

@@ -27,6 +27,8 @@ git add -A && git commit -m "Create <Name>" && git push -u origin feature/new-ga
 Open a PR to `main`, wait for CI, merge. The site is `https://<owner>.github.io/<id>/`.
 
 ## 4. Build the game
+Set `platforms` in `game.config.ts` to `'iphone'` (touch screens), `'desktop'` (mouse and trackpad) or `'both'`.
+`pnpm dev` never turns a device away; use `pnpm build && pnpm preview` to see the message.
 Replace `src/game/` (keep the `game` export of `index.ts`, see `src/engine/types.ts`) and its tests
 `tests/rules.test.ts` and the save cases in `tests/saves.test.ts`. The e2e tests expect the demo's
 tap-to-start, menu summary and save shape: update them with your game. Replace the icons in `public/icons/`.

@@ -23,7 +23,19 @@ button:disabled { opacity: 0.5; }
 .panel h1, .panel p { margin: 0; }
 #update { background: var(--accent); color: #000; }
 #version, #screen { font-size: 13px; opacity: 0.7; }
-#rotate { display: none; position: absolute; inset: 0; z-index: 20; align-items: center; justify-content: center; background: var(--background); }
+#rotate, #no-touch, #no-mouse { display: none; position: absolute; inset: 0; z-index: 20; padding: 24px; text-align: center; align-items: center; justify-content: center; background: var(--background); }
 /* iOS ignores the manifest's orientation, so ask the player to turn the phone */
 @media (orientation: landscape) and (pointer: coarse) { [data-orientation='portrait'] #rotate { display: flex; } }
 @media (orientation: portrait) and (pointer: coarse) { [data-orientation='landscape'] #rotate { display: flex; } }
+/* Devices the game is not made for (game.config.ts "platforms") */
+@media (pointer: fine) { [data-platforms='iphone'][data-block='on'] #no-touch { display: flex; z-index: 30; } }
+@media (pointer: coarse) { [data-platforms='desktop'][data-block='on'] #no-mouse { display: flex; z-index: 30; } }
+/* With a mouse, keep the play area the shape of the game instead of filling a wide window */
+@media (pointer: fine) {
+  :is([data-platforms='desktop'], [data-platforms='both']):is([data-orientation='portrait'], [data-orientation='landscape']) {
+    #stage { display: grid; place-items: center; container-type: size; }
+    #canvas { outline: 1px solid #ffffff22; }
+  }
+  :is([data-platforms='desktop'], [data-platforms='both'])[data-orientation='portrait'] #canvas { width: min(100cqw, 100cqh * 9 / 16); height: min(100cqh, 100cqw * 16 / 9); }
+  :is([data-platforms='desktop'], [data-platforms='both'])[data-orientation='landscape'] #canvas { width: min(100cqw, 100cqh * 16 / 9); height: min(100cqh, 100cqw * 9 / 16); }
+}
