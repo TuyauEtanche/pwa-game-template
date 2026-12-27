@@ -7,6 +7,7 @@ import { createLoop } from '../engine/loop'
 import { exportSave, importSave, openSaveStore, storageName } from '../engine/saves'
 import type { GameModule } from '../engine/types'
 import { watchUpdates } from '../engine/updates'
+import { describeScreen, realignAfterRotation } from '../engine/viewport'
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) => {
   const found = document.getElementById(id)
@@ -100,7 +101,10 @@ export async function startApp<S>(module: GameModule<S>) {
     audio.release()
   })
 
+  realignAfterRotation(app)
+  let lastTap = 'none'
   onPress(canvas, (x, y) => {
+    lastTap = `${Math.round(x)},${Math.round(y)}`
     if (paused) paused = false
     else game.pointerDown(x, y)
   })
@@ -115,6 +119,7 @@ export async function startApp<S>(module: GameModule<S>) {
     updateButton.disabled = game.phase === 'playing'
     updateButton.textContent = updateButton.disabled ? 'Update available (finish this round)' : 'Update available'
     status.textContent = saves.problem ?? ''
+    element('screen').textContent = `${describeScreen(canvas)} · tap ${lastTap}`
   }
 
   menuButton.addEventListener('click', () => {
