@@ -25,6 +25,7 @@ The site is public: no secrets or personal information in code, commits or issue
   waiting version after the app is fully closed; that cannot be prevented.
 - Change the save shape: raise `saveSpec.version`, add one migration and a test. Never edit old migrations.
 - Safari unlocks audio on `touchend`/`click`, not `pointerdown`. Close the audio context in the background. iOS ignores manifest orientation.
+- After rotating, iOS can read touches away from where it draws (`src/engine/viewport.ts`).
 - The share sheet, safe areas, silent switch and Home Screen install can only be checked on a real iPhone.
 
 ## Workflow

@@ -180,3 +180,22 @@ test('pauses while the phone is sideways', async ({ page, server }) => {
   await expect(page.locator('#rotate')).toBeVisible()
   await expect(page.locator('#app[data-phase=paused]')).toBeAttached()
 })
+
+test('realigns the page after a rotation and reports the screen layout', async ({ page, server }) => {
+  await install(page, server.url)
+  await page.evaluate(() => {
+    const scroll = window.scrollTo.bind(window)
+    window.scrollTo = ((x: number, y: number) => {
+      document.body.dataset.realigned = `${x},${y}`
+      scroll(x, y)
+    }) as typeof window.scrollTo
+  })
+  const size = page.viewportSize()!
+  await page.setViewportSize({ width: size.height, height: size.width })
+  await page.setViewportSize(size)
+  await expect(page.locator('body[data-realigned="0,0"]')).toBeAttached()
+  await page.locator('#canvas').tap({ position: { x: 100, y: 300 } })
+  await openMenu(page)
+  await expect(page.locator('#screen')).toContainText(`window ${size.width}×${size.height}`)
+  await expect(page.locator('#screen')).toContainText('tap 100,300')
+})
