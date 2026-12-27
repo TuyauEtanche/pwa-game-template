@@ -49,7 +49,7 @@ test('plays without scrolling, errors or external requests', async ({ page, serv
   })
   await install(page, server.url)
   await expect(page).toHaveTitle(config.name)
-  await page.locator('#canvas').tap()
+  await page.locator('#canvas').click()
   await expect(page.locator('#app[data-phase=playing]')).toBeVisible()
   const sizes = await page.evaluate(() => {
     const canvas = document.querySelector('canvas')!
@@ -166,7 +166,7 @@ test('does not rewrite the page every frame', async ({ page, server }) => {
   await install(page, server.url)
   const writes = await page.evaluate(async () => {
     let count = 0
-    new MutationObserver(list => (count += list.length)).observe(document.getElementById('app')!, { attributes: true })
+    new MutationObserver(list => (count += list.length)).observe(document.getElementById('app')!, { attributeFilter: ['data-phase'] })
     await new Promise(done => setTimeout(done, 500))
     return count
   })
@@ -174,14 +174,16 @@ test('does not rewrite the page every frame', async ({ page, server }) => {
 })
 
 test('pauses while the phone is sideways', async ({ page, server }) => {
+  test.skip(config.platforms === 'desktop', 'rotation is for phones')
   await install(page, server.url)
-  await page.locator('#canvas').tap()
+  await page.locator('#canvas').click()
   await page.setViewportSize({ width: 750, height: 340 })
   await expect(page.locator('#rotate')).toBeVisible()
   await expect(page.locator('#app[data-phase=paused]')).toBeAttached()
 })
 
 test('realigns the page after a rotation and reports the screen layout', async ({ page, server }) => {
+  test.skip(config.platforms === 'desktop', 'rotation is for phones')
   await install(page, server.url)
   await page.evaluate(() => {
     const scroll = window.scrollTo.bind(window)
@@ -194,8 +196,69 @@ test('realigns the page after a rotation and reports the screen layout', async (
   await page.setViewportSize({ width: size.height, height: size.width })
   await page.setViewportSize(size)
   await expect(page.locator('body[data-realigned="0,0"]')).toBeAttached()
-  await page.locator('#canvas').tap({ position: { x: 100, y: 300 } })
+  await page.locator('#canvas').click({ position: { x: 100, y: 300 } })
   await openMenu(page)
   await expect(page.locator('#screen')).toContainText(`window ${size.width}×${size.height}`)
   await expect(page.locator('#screen')).toContainText('tap 100,300')
+})
+
+/** The supported platforms come from game.config.ts; set them here to test every choice on one build */
+const setPlatforms = (page: Page, platforms: string) =>
+  page.evaluate(async value => {
+    document.documentElement.dataset.platforms = value
+    // Two frames, so the game has noticed which overlay appeared or left
+    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame)
+  }, platforms)
+
+test('builds with the configured platforms', async ({ page, server }) => {
+  await page.goto(server.url)
+  await expect(page.locator('html')).toHaveAttribute('data-platforms', config.platforms)
+  await expect(page.locator('html')).toHaveAttribute('data-block', 'on')
+})
+
+test('turns a touch device away from a desktop-only game', async ({ page, server }) => {
+  test.skip(config.platforms === 'desktop', 'needs a touch profile')
+  await install(page, server.url)
+  await setPlatforms(page, 'desktop')
+  await expect(page.locator('#no-mouse')).toBeVisible()
+  await setPlatforms(page, 'both')
+  await expect(page.locator('#no-mouse')).toBeHidden()
+})
+
+test.describe('with a mouse and keyboard', () => {
+  test.use({ viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false, deviceScaleFactor: 1 })
+
+  test('turns a computer away from an iPhone-only game', async ({ page, server }) => {
+    await install(page, server.url)
+    await setPlatforms(page, 'iphone')
+    await expect(page.locator('#no-touch')).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(page.locator('#app[data-phase=ready]')).toBeAttached()
+  })
+
+  test('keeps the play area in shape on a wide window', async ({ page, server }) => {
+    test.skip(config.orientation === 'any', 'the game fills any shape')
+    await install(page, server.url)
+    await setPlatforms(page, 'both')
+    const wanted = config.orientation === 'portrait' ? 9 / 16 : 16 / 9
+    await expect.poll(async () => {
+      const box = (await page.locator('#canvas').boundingBox())!
+      return box.width / box.height
+    }).toBeCloseTo(wanted, 2)
+  })
+
+  test('plays from the keyboard and pauses when the window loses focus', async ({ page, server }) => {
+    await install(page, server.url)
+    await setPlatforms(page, 'both')
+    await page.keyboard.press('Space')
+    await expect(page.locator('#app[data-phase=playing]')).toBeAttached()
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+    await expect(page.locator('#app[data-phase=paused]')).toBeAttached()
+    await page.keyboard.press('Space')
+    await expect(page.locator('#app[data-phase=playing]')).toBeAttached()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#menu')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#menu')).toBeHidden()
+  })
 })

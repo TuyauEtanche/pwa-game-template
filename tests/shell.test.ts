@@ -26,6 +26,9 @@ describe('project', () => {
   it('has a usable game ID', () => {
     expect(config.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   })
+  it('names the platforms it supports', () => {
+    expect(['iphone', 'desktop', 'both']).toContain(config.platforms)
+  })
   it.each([
     ['apple-touch-icon', 180],
     ['icon-192', 192],
