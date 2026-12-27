@@ -1,0 +1,30 @@
+name: Bug report
+description: Something isn't working as expected
+labels: ["bug"]
+body:
+  - type: input
+    attributes:
+      label: Version shown in the menu
+      placeholder: v1.0.0 · abc1234
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Device and iOS version
+  - type: dropdown
+    attributes:
+      label: How are you running it?
+      options: [Home Screen app, Safari tab, Other]
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected and actual behaviour
+      description: This repository may be public. Do not include personal information.
+    validations:
+      required: true
