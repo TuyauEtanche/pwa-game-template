@@ -1,7 +1,8 @@
 /** Pointer presses on the canvas, in CSS pixels from its top-left corner. */
 export function onPress(element: HTMLElement, press: (x: number, y: number) => void) {
   element.addEventListener('pointerdown', event => {
-    if (!event.isPrimary) return
+    // Every finger counts: a resting or unreleased touch must not block the next tap
+    if (event.button !== 0) return
     event.preventDefault()
     const box = element.getBoundingClientRect()
     press(event.clientX - box.left, event.clientY - box.top)

@@ -14,10 +14,11 @@ export function createAudio(muted: boolean) {
 
   return {
     muted,
-    suspend() {
-      context?.suspend().catch(() => {})
+    // iOS can leave a context broken after the background, so the next tap makes a new one
+    release() {
+      context?.close().catch(() => {})
+      context = null
     },
-    resume,
     beep(frequency: number, seconds: number) {
       if (this.muted || !context || context.state !== 'running') return
       const oscillator = context.createOscillator()

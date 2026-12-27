@@ -24,7 +24,7 @@ The site is public: no secrets or personal information in code, commits or issue
 - No `skipWaiting()` on install: updates apply only when the player taps. iOS may still activate a
   waiting version after the app is fully closed; that cannot be prevented.
 - Change the save shape: raise `saveSpec.version`, add one migration and a test. Never edit old migrations.
-- Safari unlocks audio on `touchend`/`click`, not `pointerdown`. iOS ignores manifest orientation.
+- Safari unlocks audio on `touchend`/`click`, not `pointerdown`. Close the audio context in the background. iOS ignores manifest orientation.
 - The share sheet, safe areas, silent switch and Home Screen install can only be checked on a real iPhone.
 
 ## Workflow
