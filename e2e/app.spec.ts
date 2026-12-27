@@ -155,3 +155,28 @@ test('shows a crash screen when the app script cannot load', async ({ page, serv
   await page.goto(server.url)
   await expect(page.getByRole('alert').getByRole('button', { name: 'Reload' })).toBeVisible()
 })
+
+test('takes a tap from a second finger', async ({ page, server }) => {
+  await install(page, server.url)
+  await page.locator('#canvas').dispatchEvent('pointerdown', { isPrimary: false, button: 0, pointerId: 2, clientX: 100, clientY: 300 })
+  await expect(page.locator('#app[data-phase=playing]')).toBeVisible()
+})
+
+test('does not rewrite the page every frame', async ({ page, server }) => {
+  await install(page, server.url)
+  const writes = await page.evaluate(async () => {
+    let count = 0
+    new MutationObserver(list => (count += list.length)).observe(document.getElementById('app')!, { attributes: true })
+    await new Promise(done => setTimeout(done, 500))
+    return count
+  })
+  expect(writes).toBe(0)
+})
+
+test('pauses while the phone is sideways', async ({ page, server }) => {
+  await install(page, server.url)
+  await page.locator('#canvas').tap()
+  await page.setViewportSize({ width: 750, height: 340 })
+  await expect(page.locator('#rotate')).toBeVisible()
+  await expect(page.locator('#app[data-phase=paused]')).toBeAttached()
+})

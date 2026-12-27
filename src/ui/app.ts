@@ -58,11 +58,15 @@ export async function startApp<S>(module: GameModule<S>) {
   let paused = false
   let crashed = false
   const rotate = element('rotate')
-  const blocked = () => !menu.hidden || rotate.offsetWidth > 0
+  // Told by the browser when the overlay appears, instead of asking for the layout every step
+  let sideways = false
+  new ResizeObserver(([entry]) => (sideways = entry!.contentRect.width > 0)).observe(rotate)
+  const blocked = () => !menu.hidden || sideways
 
   const draw = () => {
     game.render(ctx)
-    app.dataset.phase = paused ? 'paused' : game.phase
+    const phase = paused ? 'paused' : game.phase
+    if (app.dataset.phase !== phase) app.dataset.phase = phase
     if (!paused) return
     const { width, height } = canvas.getBoundingClientRect()
     ctx.fillStyle = '#000c'
@@ -85,16 +89,15 @@ export async function startApp<S>(module: GameModule<S>) {
     if (document.visibilityState === 'hidden') {
       pause()
       loop.stop()
-      audio.suspend()
+      audio.release()
     } else {
-      audio.resume()
       loop.start()
     }
   })
   window.addEventListener('game-crash', () => {
     crashed = true
     loop.stop()
-    audio.suspend()
+    audio.release()
   })
 
   onPress(canvas, (x, y) => {
